@@ -23,3 +23,5 @@ mesh = SubResource("CylinderMesh_jv1ba")
 
 [node name="ReloadTimer" type="Timer" parent="." unique_id=804024517]
 one_shot = true
+
+[connection signal="timeout" from="ReloadTimer" to="." method="_on_reload_timer_timeout"]

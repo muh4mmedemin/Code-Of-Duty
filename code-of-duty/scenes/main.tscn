@@ -17,6 +17,12 @@ size = Vector3(38.112854, 1, 29.215942)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fodb4"]
 
+[sub_resource type="BoxMesh" id="BoxMesh_jyhfs"]
+size = Vector3(5.7755127, 0.38330078, 4.721466)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sugp2"]
+size = Vector3(5.779175, 0.38427734, 5.9105835)
+
 [node name="Main" type="Node3D" unique_id=1986234648]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=652480096]
@@ -57,3 +63,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.274195, 6.061156, 11.11734
 
 [node name="StaticBody3D" parent="." unique_id=1319538052 instance=ExtResource("3_sugp2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8394012, 2.5262675, 0)
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=100676706]
+transform = Transform3D(0.73774374, 0.6750808, 0, -0.6750808, 0.73774374, 0, 0, 0, 1, -1.4707134, 2.3262062, 12.704678)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D2" unique_id=1944821662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3877563, -0.3083496, 0.35716248)
+mesh = SubResource("BoxMesh_jyhfs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=295353410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3895874, -0.30786133, -0.05795288)
+shape = SubResource("BoxShape3D_sugp2")

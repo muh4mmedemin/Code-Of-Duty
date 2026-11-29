@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 
 const BULLET_HOLE = preload("res://scenes/bullet_hole.tscn")
 
@@ -57,15 +57,7 @@ func apply_hit():
 func reload():
 	if is_reloading() and w_total_ammo > 0:
 		print("RELOAD")
-		var used_ammo
 		w_reload_timer.start()
-		used_ammo = w_magazine_capacity - w_magazine_ammo
-		if used_ammo > w_total_ammo:
-			w_magazine_ammo += w_total_ammo
-			w_total_ammo = 0
-		else:
-			w_total_ammo -= used_ammo
-			w_magazine_ammo += used_ammo
 
 func change_fire_mode():
 	if w_auto_mode == false:
@@ -80,3 +72,15 @@ func make_spread() -> Vector3:
 
 func is_reloading() -> bool:
 	return w_reload_timer.is_stopped()
+
+
+func _on_reload_timer_timeout() -> void:
+	print("MERMİ DOLDU")
+	var used_ammo
+	used_ammo = w_magazine_capacity - w_magazine_ammo
+	if used_ammo > w_total_ammo:
+		w_magazine_ammo += w_total_ammo
+		w_total_ammo = 0
+	else:
+		w_total_ammo -= used_ammo
+		w_magazine_ammo += used_ammo
