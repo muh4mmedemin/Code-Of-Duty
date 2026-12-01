@@ -10,8 +10,8 @@ extends CharacterBody3D
 @onready var interact_ray = $Head/Camera3D/InteractRay
 @onready var arms = $Head/Camera3D/WeaponHolder/Arms
 
-@onready var player_current_weapon: Node3D
-@onready var player_current_weapon_scene: PackedScene
+@onready var player_current_weapon: Node3D = null
+@onready var player_current_weapon_scene: PackedScene = null
 
 enum State {WALK, RUN, CROUCH, JUMP}
 var player_status = State.WALK
@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 	handle_player_movement_state(delta)
-	if player_current_weapon != null and arms.get_child_count() >= 1:
+	if player_has_weapon():
 		if Input.is_action_just_pressed("weapon_fire_mode_change"):
 			player_current_weapon.change_fire_mode()
 		var fire_mode: bool
@@ -74,11 +74,11 @@ func _physics_process(delta: float) -> void:
 			fire_mode = Input.is_action_just_pressed("weapon_fire")
 		if fire_mode:
 			player_current_weapon.fire()
-	if Input.is_action_just_pressed("take_item") and arms.get_child_count() == 0 and interact_ray.is_colliding():
+	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
 		take_item()
-	if Input.is_action_just_pressed("weapon_reload") and player_current_weapon != null:
+	if Input.is_action_just_pressed("weapon_reload") and player_has_weapon():
 		player_current_weapon.reload()
-	if Input.is_action_just_pressed("drop_item") and arms.get_child_count() >= 1:
+	if Input.is_action_just_pressed("drop_item") and player_has_weapon():
 		drop_item()
 func _input(event):
 	if event is InputEventMouseMotion:
@@ -140,6 +140,9 @@ func handle_player_speed(player_state):
 #region PLAYER_FIRE_AND_TAKE_KEYS
 #yerden silah/item almaya yarıyor
 
+func player_has_weapon() -> bool:
+	return is_instance_valid(player_current_weapon)
+
 func drop_item():
 	var scene = preload("res://scenes/weapon_pickup.tscn")
 	var ins = scene.instantiate()
@@ -156,6 +159,8 @@ func drop_item():
 	rg_body.global_rotation_degrees.y = camera.global_rotation_degrees.y + 90.0
 	self.add_collision_exception_with(rg_body)
 	player_current_weapon.queue_free()
+	player_current_weapon = null
+	player_current_weapon_scene = null
 
 func take_item():
 	var target = interact_ray.get_collider()
