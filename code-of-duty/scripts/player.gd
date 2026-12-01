@@ -7,6 +7,7 @@ extends CharacterBody3D
 @onready var player_coll_mesh: MeshInstance3D = $CollisionShape3D/MeshInstance3D
 @onready var crouch_checker_shape = ShapeCast3D.new()
 @onready var aim_ray = $Head/Camera3D/AimRay
+@onready var interact_ray = $Head/Camera3D/InteractRay
 @onready var arms = $Head/Camera3D/WeaponHolder/Arms
 
 @onready var player_current_weapon: Node3D
@@ -73,7 +74,7 @@ func _physics_process(delta: float) -> void:
 			fire_mode = Input.is_action_just_pressed("weapon_fire")
 		if fire_mode:
 			player_current_weapon.fire()
-	if Input.is_action_just_pressed("take_item") and arms.get_child_count() == 0 and aim_ray.is_colliding():
+	if Input.is_action_just_pressed("take_item") and arms.get_child_count() == 0 and interact_ray.is_colliding():
 		take_item()
 	if Input.is_action_just_pressed("weapon_reload") and player_current_weapon != null:
 		player_current_weapon.reload()
@@ -97,7 +98,6 @@ func handle_player_movement_state(delta):
 	var was_player_status = player_status
 	if crouch_checker_shape.is_colliding() == true:
 		return
-	 
 	if State.CROUCH == player_status and PLAYER_CROUCH_HEIGHT != player_coll.shape.height:
 		handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
 	elif State.CROUCH != player_status and PLAYER_NORMAL_HEIGHT != player_coll.shape.height:
@@ -158,7 +158,7 @@ func drop_item():
 	player_current_weapon.queue_free()
 
 func take_item():
-	var target = aim_ray.get_collider()
+	var target = interact_ray.get_collider()
 	var parent = target.get_parent()
 	if parent.is_in_group("pickup"):
 		print(parent.weapon_model)

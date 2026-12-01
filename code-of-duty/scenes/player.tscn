@@ -28,6 +28,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2267923, 0)
 [node name="Camera3D" type="Camera3D" parent="CharacterBody3D/Head" unique_id=1426303998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1350236, -0.2952007)
 
+[node name="InteractRay" type="RayCast3D" parent="CharacterBody3D/Head/Camera3D" unique_id=262996655]
+target_position = Vector3(0, 0, -3)
+
 [node name="AimRay" type="RayCast3D" parent="CharacterBody3D/Head/Camera3D" unique_id=1525654084]
 target_position = Vector3(0, 0, -100)
 
@@ -39,7 +42,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19915433, -0.2963313, -0.13
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterBody3D/Head" unique_id=1234267546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.027695686, 0.16238701, -0.17091146)
 mesh = SubResource("BoxMesh_fodb4")
-
-[node name="TestCAm" type="Camera3D" parent="CharacterBody3D" unique_id=348648041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7991638, 6.1908274)
-current = true

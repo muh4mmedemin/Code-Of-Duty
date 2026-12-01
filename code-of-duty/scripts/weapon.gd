@@ -37,6 +37,7 @@ func fire():
 		print(w_magazine_ammo, "\\", w_total_ammo)
 		print("ATEŞ EDİLDİ")
 		aim_ray.rotation_degrees = make_spread()
+		aim_ray.force_raycast_update()
 		apply_hit()
 		w_cool_down = w_fire_rate
 		current_spread = min(current_spread + spread_per_shot, max_spread)
