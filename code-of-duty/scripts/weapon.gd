@@ -12,9 +12,9 @@ const BULLET_HOLE = preload("res://scenes/bullet_hole.tscn")
 @onready var w_damage = data.damage
 @onready var w_auto_mode = data.auto_mod
 
-@onready var max_spread = 4.0
-@onready var spread_per_shot = 0.4
-@onready var spread_recovery = 2.0
+@onready var max_spread = data.max_spread
+@onready var spread_per_shot = data.spread_per_shot
+@onready var spread_recovery = data.spread_recovery
 var current_spread = 0.0
 
 var w_cool_down = 0.0
@@ -25,13 +25,13 @@ func _ready() -> void:
 	w_reload_timer.wait_time = data.reload_time
 
 func _physics_process(delta: float) -> void:
-	w_cool_down = move_toward(w_cool_down, 0.0, 1.5 * delta)
+	w_cool_down = move_toward(w_cool_down, 0.0, delta)
 	if current_spread != 0.0:
 		current_spread = move_toward(current_spread, 0.0, spread_recovery * delta)
 	elif aim_ray.rotation_degrees != Vector3(0.0, 0.0, 0.0):
 		aim_ray.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 		
-func fire():
+func fire() -> bool:
 	if w_magazine_ammo > 0 and w_cool_down <= 0.0 and is_reloading():
 		w_magazine_ammo += -1
 		print(w_magazine_ammo, "\\", w_total_ammo)
@@ -39,8 +39,11 @@ func fire():
 		aim_ray.rotation_degrees = make_spread()
 		aim_ray.force_raycast_update()
 		apply_hit()
-		w_cool_down = w_fire_rate
+		w_cool_down += w_fire_rate
 		current_spread = min(current_spread + spread_per_shot, max_spread)
+		return true
+	else:
+		return false
 
 func apply_hit():
 	if aim_ray.is_colliding():
@@ -56,7 +59,7 @@ func apply_hit():
 
 
 func reload():
-	if is_reloading() and w_total_ammo > 0:
+	if is_reloading() and w_total_ammo > 0 and w_magazine_ammo != w_magazine_capacity:
 		print("RELOAD")
 		w_reload_timer.start()
 

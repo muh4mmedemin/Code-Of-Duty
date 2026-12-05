@@ -13,7 +13,7 @@ extends CharacterBody3D
 @onready var player_current_weapon: Node3D = null
 @onready var player_current_weapon_scene: PackedScene = null
 
-enum State {WALK, RUN, CROUCH, JUMP}
+enum State {WALK, RUN, CROUCH, JUMP, IDLE}
 var player_status = State.WALK
 
 const PLAYER_NORMAL_HEIGHT = 3.0
@@ -27,7 +27,24 @@ var player_speed = WALK_SPEED
 const JUMP_VELOCITY = 4.5
 @export var Sensivity: float = 0.1
 
+@export_category("WEAPON SWAY SETTINGS")
+@export var horizontal_width = 0.09
+@export var vertical_width = 0.09
+@export var running_sway_rate: float = 0.6
+@export var walking_sway_rate: float = 0.6
+@export var idle_sway_rate: float = 0.6
+@export var crouch_sway_rate: float = 0.6
+var weapon_sway_rate = 0.0
+var weapon_sway_phase = 0.0
+
+#Cos ve Sin Dalga boylarını belirleyecek çarpan
+var sway_amount = 0.0
+
+var arms_default_pos
+
+
 func _ready() -> void:
+	arms_default_pos = arms.position
 	#$Head/Camera3D/WeaponHolder/Arms/Ak47.position = Vector3(0.3, -0.3, -0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player_coll.position.y = PLAYER_NORMAL_HEIGHT / 2.0
@@ -45,6 +62,10 @@ func _ready() -> void:
 	
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
+	
+	#print(weapon_sway_phase)
+	#print(player_status)
+	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	# Handle jump.
@@ -65,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	handle_player_movement_state(delta)
 	if player_has_weapon():
+		weapon_sway(delta)
 		if Input.is_action_just_pressed("weapon_fire_mode_change"):
 			player_current_weapon.change_fire_mode()
 		var fire_mode: bool
@@ -73,7 +95,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			fire_mode = Input.is_action_just_pressed("weapon_fire")
 		if fire_mode:
-			player_current_weapon.fire()
+			var weapon_can_fired = player_current_weapon.fire()
+			if weapon_can_fired:
+				print("ATEŞ EDİLDİ")
+			else:
+				print("ATEŞ EDİLMEDİİİİİ")
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
 		take_item()
 	if Input.is_action_just_pressed("weapon_reload") and player_has_weapon():
@@ -92,6 +118,43 @@ func handle_camera_look(event):
 		camera.rotation_degrees.x = camera_rotation_deg
 	player.rotation_degrees.y -= event.relative.x * Sensivity
 
+#region GUN_SWAY_FUNCS
+
+func set_weapon_sway_rate():
+	match player_status:
+		State.RUN:
+			weapon_sway_rate = running_sway_rate
+			sway_amount = 1.5
+	match player_status:
+		State.WALK:
+			weapon_sway_rate = walking_sway_rate
+			sway_amount = 0.3
+	match player_status:
+		State.IDLE:
+			weapon_sway_rate = idle_sway_rate
+			sway_amount = 0.3
+	match player_status:
+		State.JUMP:
+			weapon_sway_rate = 0.0
+			sway_amount = 0.0
+	match player_status:
+		State.CROUCH:
+			weapon_sway_rate = crouch_sway_rate
+			sway_amount = 0.5
+
+func weapon_sway(delta) -> void:
+	set_weapon_sway_rate()
+	weapon_sway_phase = fmod(weapon_sway_phase + delta * weapon_sway_rate, TAU)
+	var swayed_pos = Vector3(
+		sin(weapon_sway_phase) * horizontal_width,
+		sin(weapon_sway_phase * 2.0) * vertical_width,
+		0.0
+	)
+	swayed_pos *= sway_amount
+	arms.position = arms.position.lerp(arms_default_pos + swayed_pos, 1.0 - exp(-10.0 * delta))
+
+#endregion
+
 #region PLAYER_MOVEMENT_STATE
 
 func handle_player_movement_state(delta):
@@ -102,8 +165,12 @@ func handle_player_movement_state(delta):
 		handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
 	elif State.CROUCH != player_status and PLAYER_NORMAL_HEIGHT != player_coll.shape.height:
 		handle_player_height(PLAYER_NORMAL_HEIGHT, delta)
-		
-	if Input.is_action_pressed("player_crouch") and player_status != State.RUN:
+	
+	if !is_on_floor():
+		player_status = State.JUMP
+	elif not Input.is_anything_pressed():
+		player_status = State.IDLE
+	elif Input.is_action_pressed("player_crouch") and player_status != State.RUN:
 		if player_status != State.CROUCH:
 			handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
 			handle_player_speed(State.CROUCH)

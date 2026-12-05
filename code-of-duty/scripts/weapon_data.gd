@@ -9,3 +9,7 @@ extends Resource
 @export var reload_time: float = 2.0
 @export var weapon_pickup_model: PackedScene = null
 @export var auto_mod: bool = false
+
+@export var max_spread: float = 4.0
+@export var spread_per_shot: float = 0.4
+@export var spread_recovery: float = 2.0
