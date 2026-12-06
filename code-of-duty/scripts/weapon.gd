@@ -15,6 +15,11 @@ const BULLET_HOLE = preload("res://scenes/bullet_hole.tscn")
 @onready var max_spread = data.max_spread
 @onready var spread_per_shot = data.spread_per_shot
 @onready var spread_recovery = data.spread_recovery
+
+@onready var w_recoil_x = data.recoil_x
+@onready var w_recoil_z = data.recoil_z
+@onready var w_recoil_return = data.recoil_return
+
 var current_spread = 0.0
 
 var w_cool_down = 0.0

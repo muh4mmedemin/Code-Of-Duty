@@ -9,6 +9,7 @@ extends CharacterBody3D
 @onready var aim_ray = $Head/Camera3D/AimRay
 @onready var interact_ray = $Head/Camera3D/InteractRay
 @onready var arms = $Head/Camera3D/WeaponHolder/Arms
+@onready var weapon_holder = $Head/Camera3D/WeaponHolder
 
 @onready var player_current_weapon: Node3D = null
 @onready var player_current_weapon_scene: PackedScene = null
@@ -28,23 +29,31 @@ const JUMP_VELOCITY = 4.5
 @export var Sensivity: float = 0.1
 
 @export_category("WEAPON SWAY SETTINGS")
-@export var horizontal_width = 0.09
-@export var vertical_width = 0.09
-@export var running_sway_rate: float = 0.6
-@export var walking_sway_rate: float = 0.6
-@export var idle_sway_rate: float = 0.6
-@export var crouch_sway_rate: float = 0.6
+@export var horizontal_width = 0.05
+@export var vertical_width = 0.05
+@export var running_sway_rate: float = 6.0
+@export var walking_sway_rate: float = 3.0
+@export var idle_sway_rate: float = 0.1
+@export var crouch_sway_rate: float = 0.4
+var sway_current = 0.0
 var weapon_sway_rate = 0.0
 var weapon_sway_phase = 0.0
 
-#Cos ve Sin Dalga boylarını belirleyecek çarpan
-var sway_amount = 0.0
+var fire_sway_mult = 1.0
 
+@export_category("RECOIL SETTINGS")
+@export var recoil_max: float = 3.0
+var current_recoil: Vector3 = Vector3(0.0, 0.0, 0.0)
+
+var sway_amount = 0.0 #Cos ve Sin Dalga boylarını belirleyecek çarpan
 var arms_default_pos
+var weapon_default_holder_pos
 
 
 func _ready() -> void:
 	arms_default_pos = arms.position
+	weapon_default_holder_pos = weapon_holder.position
+	
 	#$Head/Camera3D/WeaponHolder/Arms/Ak47.position = Vector3(0.3, -0.3, -0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player_coll.position.y = PLAYER_NORMAL_HEIGHT / 2.0
@@ -62,7 +71,6 @@ func _ready() -> void:
 	
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
-	
 	#print(weapon_sway_phase)
 	#print(player_status)
 	
@@ -81,12 +89,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0, player_speed)
 		velocity.z = move_toward(velocity.z, 0, player_speed)
-	
+
 	
 	move_and_slide()
 	handle_player_movement_state(delta)
 	if player_has_weapon():
-		weapon_sway(delta)
+		#target_recoil = target_recoil.move_toward(Vector3.ZERO, 1.2 * delta)
+		#current_recoil = current_recoil.lerp(target_recoil, 1.0 - exp(-25.0 * delta))
+		#arms.position = arms_default_pos + current_recoil
 		if Input.is_action_just_pressed("weapon_fire_mode_change"):
 			player_current_weapon.change_fire_mode()
 		var fire_mode: bool
@@ -97,9 +107,13 @@ func _physics_process(delta: float) -> void:
 		if fire_mode:
 			var weapon_can_fired = player_current_weapon.fire()
 			if weapon_can_fired:
+				gun_recoil(delta)
 				print("ATEŞ EDİLDİ")
-			else:
-				print("ATEŞ EDİLMEDİİİİİ")
+		weapon_sway(delta)
+		make_sway_recoil(delta)
+	print(player_status)
+		
+		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
 		take_item()
 	if Input.is_action_just_pressed("weapon_reload") and player_has_weapon():
@@ -120,24 +134,28 @@ func handle_camera_look(event):
 
 #region GUN_SWAY_FUNCS
 
+func gun_recoil(delta):
+	var recoil_z = player_current_weapon.w_recoil_z
+	var recoil_x = player_current_weapon.w_recoil_x
+
+	current_recoil.z = min(current_recoil.z + recoil_z, 0.1)
+	current_recoil.x = randf_range(-recoil_x, recoil_x)
+	fire_sway_mult = 0.2
+
 func set_weapon_sway_rate():
 	match player_status:
 		State.RUN:
 			weapon_sway_rate = running_sway_rate
 			sway_amount = 1.5
-	match player_status:
 		State.WALK:
 			weapon_sway_rate = walking_sway_rate
 			sway_amount = 0.3
-	match player_status:
 		State.IDLE:
 			weapon_sway_rate = idle_sway_rate
 			sway_amount = 0.3
-	match player_status:
 		State.JUMP:
 			weapon_sway_rate = 0.0
 			sway_amount = 0.0
-	match player_status:
 		State.CROUCH:
 			weapon_sway_rate = crouch_sway_rate
 			sway_amount = 0.5
@@ -150,9 +168,18 @@ func weapon_sway(delta) -> void:
 		sin(weapon_sway_phase * 2.0) * vertical_width,
 		0.0
 	)
-	swayed_pos *= sway_amount
-	arms.position = arms.position.lerp(arms_default_pos + swayed_pos, 1.0 - exp(-10.0 * delta))
-
+	swayed_pos *= sway_amount * fire_sway_mult
+	sway_current = swayed_pos 
+func make_sway_recoil(delta):
+	var recoil_return = player_current_weapon.w_recoil_return
+	#SWAY
+	weapon_holder.position = weapon_holder.position.lerp(weapon_default_holder_pos + sway_current, 1.0 - exp(-10.0 * delta))
+	#SWAY
+	#RECOIL
+	current_recoil = current_recoil.lerp(Vector3.ZERO, 1.0 - exp(recoil_return * delta))
+	arms.position = arms_default_pos + current_recoil
+	fire_sway_mult = 1.0
+	#RECOIL
 #endregion
 
 #region PLAYER_MOVEMENT_STATE
@@ -168,8 +195,6 @@ func handle_player_movement_state(delta):
 	
 	if !is_on_floor():
 		player_status = State.JUMP
-	elif not Input.is_anything_pressed():
-		player_status = State.IDLE
 	elif Input.is_action_pressed("player_crouch") and player_status != State.RUN:
 		if player_status != State.CROUCH:
 			handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
@@ -179,6 +204,8 @@ func handle_player_movement_state(delta):
 		if player_status != State.RUN:
 			player_status = State.RUN
 			handle_player_speed(State.RUN)
+	elif velocity == Vector3.ZERO:
+		player_status = State.IDLE
 	elif player_status != State.WALK:
 		player_status = State.WALK
 		handle_player_speed(State.WALK)

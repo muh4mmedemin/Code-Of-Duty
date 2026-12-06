@@ -15,12 +15,6 @@ size = Vector3(0.5844482, 0.58496094, 0.036621094)
 
 [node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=660356162]
 script = ExtResource("1_3vyb7")
-horizontal_width = 0.05
-vertical_width = 0.05
-running_sway_rate = 6.0
-walking_sway_rate = 3.0
-idle_sway_rate = 0.3
-crouch_sway_rate = 0.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=1060700495]
 shape = SubResource("CapsuleShape3D_jv1ba")

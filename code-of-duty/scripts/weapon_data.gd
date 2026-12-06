@@ -13,3 +13,9 @@ extends Resource
 @export var max_spread: float = 4.0
 @export var spread_per_shot: float = 0.4
 @export var spread_recovery: float = 2.0
+
+
+@export_category("RECOIL SETTINGS")
+@export var recoil_x: float = 0.03 #Dalganın hızını belirliyor
+@export var recoil_z: float = 0.09 #Dalganın hızını belirliyor
+@export var recoil_return: float = -12.0 # MUST BE NEGATIVE
