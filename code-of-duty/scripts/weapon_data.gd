@@ -18,4 +18,4 @@ extends Resource
 @export_category("RECOIL SETTINGS")
 @export var recoil_x: float = 0.03 #Dalganın hızını belirliyor
 @export var recoil_z: float = 0.09 #Dalganın hızını belirliyor
-@export var recoil_return: float = -12.0 # MUST BE NEGATIVE
+@export var recoil_return: float = 12.0

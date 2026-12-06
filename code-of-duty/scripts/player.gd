@@ -68,7 +68,7 @@ func _ready() -> void:
 	crouch_checker_shape.target_position = Vector3.ZERO
 	crouch_checker_shape.add_exception(self)
 	add_child(crouch_checker_shape)
-	
+
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	#print(weapon_sway_phase)
@@ -94,9 +94,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	handle_player_movement_state(delta)
 	if player_has_weapon():
-		#target_recoil = target_recoil.move_toward(Vector3.ZERO, 1.2 * delta)
-		#current_recoil = current_recoil.lerp(target_recoil, 1.0 - exp(-25.0 * delta))
-		#arms.position = arms_default_pos + current_recoil
 		if Input.is_action_just_pressed("weapon_fire_mode_change"):
 			player_current_weapon.change_fire_mode()
 		var fire_mode: bool
@@ -111,7 +108,7 @@ func _physics_process(delta: float) -> void:
 				print("ATEŞ EDİLDİ")
 		weapon_sway(delta)
 		make_sway_recoil(delta)
-	print(player_status)
+	print(fire_sway_mult)
 		
 		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
@@ -162,6 +159,7 @@ func set_weapon_sway_rate():
 
 func weapon_sway(delta) -> void:
 	set_weapon_sway_rate()
+	fire_sway_mult = move_toward(fire_sway_mult, 1.0, 1.5 * delta)
 	weapon_sway_phase = fmod(weapon_sway_phase + delta * weapon_sway_rate, TAU)
 	var swayed_pos = Vector3(
 		sin(weapon_sway_phase) * horizontal_width,
@@ -176,9 +174,8 @@ func make_sway_recoil(delta):
 	weapon_holder.position = weapon_holder.position.lerp(weapon_default_holder_pos + sway_current, 1.0 - exp(-10.0 * delta))
 	#SWAY
 	#RECOIL
-	current_recoil = current_recoil.lerp(Vector3.ZERO, 1.0 - exp(recoil_return * delta))
+	current_recoil = current_recoil.lerp(Vector3.ZERO, 1.0 - exp(-recoil_return * delta))
 	arms.position = arms_default_pos + current_recoil
-	fire_sway_mult = 1.0
 	#RECOIL
 #endregion
 
