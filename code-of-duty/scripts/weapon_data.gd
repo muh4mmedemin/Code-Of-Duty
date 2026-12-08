@@ -19,3 +19,8 @@ extends Resource
 @export var recoil_x: float = 0.03 #Dalganın hızını belirliyor
 @export var recoil_z: float = 0.09 #Dalganın hızını belirliyor
 @export var recoil_return: float = 12.0
+
+@export_category("PLAYER CAMERA RECOIL SETTINGS")
+@export var recoil_player_cam_per_s_x: float = 0.04 #Rotation değişkenidir, kamerayı yukarı sarsar
+@export var recoil_player_cam_per_s_y: float = 0.03 #Rotation değişkenidir, camerayı sağa sola sarsa
+@export var recoil_player_cam_return_amount: float = 1.6

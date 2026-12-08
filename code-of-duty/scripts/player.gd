@@ -1,15 +1,16 @@
 extends CharacterBody3D
 
 @onready var player: CharacterBody3D = $"."
-@onready var camera: Camera3D = $Head/Camera3D
+@onready var camera: Camera3D = $Head/RecoilPivot/Camera3D
 @onready var player_head: Node3D = $Head
 @onready var player_coll: CollisionShape3D = $CollisionShape3D
 @onready var player_coll_mesh: MeshInstance3D = $CollisionShape3D/MeshInstance3D
 @onready var crouch_checker_shape = ShapeCast3D.new()
-@onready var aim_ray = $Head/Camera3D/AimRay
-@onready var interact_ray = $Head/Camera3D/InteractRay
-@onready var arms = $Head/Camera3D/WeaponHolder/Arms
-@onready var weapon_holder = $Head/Camera3D/WeaponHolder
+@onready var aim_ray = $Head/RecoilPivot/Camera3D/AimRay
+@onready var interact_ray = $Head/RecoilPivot/Camera3D/InteractRay
+@onready var arms = $Head/RecoilPivot/Camera3D/WeaponHolder/Arms
+@onready var weapon_holder = $Head/RecoilPivot/Camera3D/WeaponHolder
+@onready var recoil_pivot = $Head/RecoilPivot
 
 @onready var player_current_weapon: Node3D = null
 @onready var player_current_weapon_scene: PackedScene = null
@@ -41,6 +42,9 @@ var weapon_sway_phase = 0.0
 
 var fire_sway_mult = 1.0
 
+var cam_recoil_current_x = 0.0
+var cam_recoil_current_y = 0.0
+
 @export_category("RECOIL SETTINGS")
 @export var recoil_max: float = 3.0
 var current_recoil: Vector3 = Vector3(0.0, 0.0, 0.0)
@@ -48,7 +52,6 @@ var current_recoil: Vector3 = Vector3(0.0, 0.0, 0.0)
 var sway_amount = 0.0 #Cos ve Sin Dalga boylarını belirleyecek çarpan
 var arms_default_pos
 var weapon_default_holder_pos
-
 
 func _ready() -> void:
 	arms_default_pos = arms.position
@@ -106,8 +109,10 @@ func _physics_process(delta: float) -> void:
 			if weapon_can_fired:
 				gun_recoil(delta)
 				print("ATEŞ EDİLDİ")
+				add_camera_recoil()
 		weapon_sway(delta)
 		make_sway_recoil(delta)
+		return_cam_recoil(delta)
 	print(fire_sway_mult)
 		
 		
@@ -130,6 +135,24 @@ func handle_camera_look(event):
 	player.rotation_degrees.y -= event.relative.x * Sensivity
 
 #region GUN_SWAY_FUNCS
+
+func return_cam_recoil(delta):
+	var return_value = player_current_weapon.player_camera_recoil_return
+	
+	cam_recoil_current_x = lerp(cam_recoil_current_x, 0.0, 1.0 - exp(-return_value * delta))
+	cam_recoil_current_y = lerp(cam_recoil_current_y, 0.0, 1.0 - exp(-return_value * delta))
+	recoil_pivot.rotation.x = cam_recoil_current_x
+	recoil_pivot.rotation.y = cam_recoil_current_y
+
+func add_camera_recoil():
+	var recoil_rate_y = player_current_weapon.player_camera_recoil_y
+	var recoil_rate_x = player_current_weapon.player_camera_recoil_x
+	
+	var recoil_per_s = recoil_rate_x
+	var recoil_per_y = randf_range(recoil_rate_y, -recoil_rate_y)
+
+	cam_recoil_current_x += recoil_per_s
+	cam_recoil_current_y += recoil_per_y
 
 func gun_recoil(delta):
 	var recoil_z = player_current_weapon.w_recoil_z
@@ -197,12 +220,12 @@ func handle_player_movement_state(delta):
 			handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
 			handle_player_speed(State.CROUCH)
 			player_status = State.CROUCH
+	elif velocity == Vector3.ZERO:
+		player_status = State.IDLE
 	elif Input.is_action_pressed("player_sprint") and player_status != State.CROUCH:
 		if player_status != State.RUN:
 			player_status = State.RUN
 			handle_player_speed(State.RUN)
-	elif velocity == Vector3.ZERO:
-		player_status = State.IDLE
 	elif player_status != State.WALK:
 		player_status = State.WALK
 		handle_player_speed(State.WALK)

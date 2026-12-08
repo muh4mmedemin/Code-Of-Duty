@@ -20,6 +20,10 @@ const BULLET_HOLE = preload("res://scenes/bullet_hole.tscn")
 @onready var w_recoil_z = data.recoil_z
 @onready var w_recoil_return = data.recoil_return
 
+@onready var player_camera_recoil_x = data.recoil_player_cam_per_s_x
+@onready var player_camera_recoil_y = data.recoil_player_cam_per_s_y
+@onready var player_camera_recoil_return = data.recoil_player_cam_return_amount
+
 var current_spread = 0.0
 
 var w_cool_down = 0.0

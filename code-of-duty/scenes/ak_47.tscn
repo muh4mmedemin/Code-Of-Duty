@@ -10,7 +10,7 @@ weapon_name = "ak47"
 fire_rate = 0.1
 total_ammo = 60
 weapon_pickup_model = ExtResource("3_s2423")
-spread_per_shot = 0.7
+spread_per_shot = 0.0
 spread_recovery = 3.0
 metadata/_custom_type_script = "uid://cvjobmrxia7yc"
 
