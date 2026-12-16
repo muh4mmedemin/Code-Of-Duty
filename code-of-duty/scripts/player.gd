@@ -11,6 +11,9 @@ extends CharacterBody3D
 @onready var arms = $Head/RecoilPivot/Camera3D/WeaponHolder/Arms
 @onready var weapon_holder = $Head/RecoilPivot/Camera3D/WeaponHolder
 @onready var recoil_pivot = $Head/RecoilPivot
+@onready var hud = $Hud
+@onready var ammo_container = $Hud/AmmoContainer
+
 
 @onready var player_current_weapon: Node3D = null
 @onready var player_current_weapon_scene: PackedScene = null
@@ -54,6 +57,7 @@ var arms_default_pos
 var weapon_default_holder_pos
 
 func _ready() -> void:
+	ammo_container.visible = false
 	arms_default_pos = arms.position
 	weapon_default_holder_pos = weapon_holder.position
 	
@@ -66,7 +70,6 @@ func _ready() -> void:
 	sphere.radius = 0.40
 	
 	crouch_checker_shape.shape = sphere
-	crouch_checker_shape.enabled
 	crouch_checker_shape.position.y = PLAYER_NORMAL_HEIGHT - sphere.radius
 	crouch_checker_shape.target_position = Vector3.ZERO
 	crouch_checker_shape.add_exception(self)
@@ -76,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	#print(weapon_sway_phase)
 	#print(player_status)
+	
 	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -96,6 +100,8 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 	handle_player_movement_state(delta)
+	if Input.is_action_just_pressed("pause_menu"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if player_has_weapon():
 		if Input.is_action_just_pressed("weapon_fire_mode_change"):
 			player_current_weapon.change_fire_mode()
@@ -107,20 +113,24 @@ func _physics_process(delta: float) -> void:
 		if fire_mode:
 			var weapon_can_fired = player_current_weapon.fire()
 			if weapon_can_fired:
-				gun_recoil(delta)
+				gun_recoil()
 				print("ATEŞ EDİLDİ")
 				add_camera_recoil()
 		weapon_sway(delta)
 		make_sway_recoil(delta)
 		return_cam_recoil(delta)
-	print(fire_sway_mult)
 		
 		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
 		take_item()
+		ammo_container.visible = true
+		connect_signal_current_weapon()
+		player_current_weapon.update_hud_ammo_info()
 	if Input.is_action_just_pressed("weapon_reload") and player_has_weapon():
 		player_current_weapon.reload()
 	if Input.is_action_just_pressed("drop_item") and player_has_weapon():
+		player_current_weapon.hud_update_ammo.disconnect(hud._update_ammo_hud)
+		ammo_container.visible = false
 		drop_item()
 func _input(event):
 	if event is InputEventMouseMotion:
@@ -154,7 +164,7 @@ func add_camera_recoil():
 	cam_recoil_current_x += recoil_per_s
 	cam_recoil_current_y += recoil_per_y
 
-func gun_recoil(delta):
+func gun_recoil():
 	var recoil_z = player_current_weapon.w_recoil_z
 	var recoil_x = player_current_weapon.w_recoil_x
 
@@ -305,3 +315,7 @@ func reload_picked_gun_ammo(weapon_picked: Node3D) -> void:
 		player_current_weapon.w_total_ammo = weapon_picked.total_ammo
 		player_current_weapon.w_magazine_ammo = weapon_picked.magazine_ammo
 #endregion
+
+#region SIGNAL CONNECT SETTINGS
+func connect_signal_current_weapon():
+	player_current_weapon.hud_update_ammo.connect(hud._update_ammo_hud)

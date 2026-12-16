@@ -29,6 +29,8 @@ var current_spread = 0.0
 var w_cool_down = 0.0
 var w_reload_timer 
 
+signal hud_update_ammo
+
 func _ready() -> void:
 	w_reload_timer = $ReloadTimer
 	w_reload_timer.wait_time = data.reload_time
@@ -50,6 +52,7 @@ func fire() -> bool:
 		apply_hit()
 		w_cool_down += w_fire_rate
 		current_spread = min(current_spread + spread_per_shot, max_spread)
+		update_hud_ammo_info()
 		return true
 	else:
 		return false
@@ -97,3 +100,10 @@ func _on_reload_timer_timeout() -> void:
 	else:
 		w_total_ammo -= used_ammo
 		w_magazine_ammo += used_ammo
+	hud_update_ammo.emit(w_magazine_ammo, w_total_ammo)
+	
+#region UPDATE HUD INFO
+
+func update_hud_ammo_info():
+	hud_update_ammo.emit(w_magazine_ammo, w_total_ammo)
+#endregion
