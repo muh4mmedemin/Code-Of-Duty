@@ -1,3 +1,49 @@
-# Godot 4+ specific ignores
+# ==========================================
+# Code-Of-Duty — Godot 4 .gitignore
+# Konum: code-of-duty/.gitignore
+# ==========================================
+
+# --- Godot ---
+# Editör önbelleği ve import edilmiş dosyalar (Godot bunları yeniden üretir)
 .godot/
 /android/
+/assets/audio/
+
+# Sahne kaydederken oluşan geçici dosyalar (main.tscn123456.tmp gibi)
+*.tmp
+
+# CSV çevirilerinden üretilen dosyalar (yerelleştirme, #48)
+*.translation
+
+# --- Export (build) çıktıları ---
+/build/
+/export/
+/exports/
+*.exe
+*.pck
+*.x86_64
+*.zip
+
+# --- Blender ---
+# Otomatik yedekler (model.blend1, model.blend2 ...)
+*.blend[0-9]
+*.blend[0-9][0-9]
+
+# --- Satın alınan / dağıtılamayan asset'ler ---
+# Ham ses dosyalarını public repoya koyma; lisans dağıtıma izin vermiyor olabilir.
+# Sesleri bu klasöre koyarsan depoya girmez:
+/assets/audio/purchased/
+
+# --- İşletim sistemi ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# --- Editörler ---
+.vscode/
+.idea/
+*.swp
+*.bak
+*.orig
+*.log
