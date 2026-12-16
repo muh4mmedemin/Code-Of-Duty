@@ -45,8 +45,11 @@ var weapon_sway_phase = 0.0
 
 var fire_sway_mult = 1.0
 
-var cam_recoil_current_x = 0.0
-var cam_recoil_current_y = 0.0
+var recoil_pivot_return_amount = 2.0
+var recoil_pivot_recoil_target_x = 0.0
+var recoil_pivot_recoil_target_y = 0.0
+var recoil_pivot_recoil_current_x = 0.0
+var	recoil_pivot_recoil_current_y = 0.0
 
 @export_category("RECOIL SETTINGS")
 @export var recoil_max: float = 3.0
@@ -118,7 +121,7 @@ func _physics_process(delta: float) -> void:
 				add_camera_recoil()
 		weapon_sway(delta)
 		make_sway_recoil(delta)
-		return_cam_recoil(delta)
+	return_cam_recoil(delta)
 		
 		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
@@ -147,22 +150,28 @@ func handle_camera_look(event):
 #region GUN_SWAY_FUNCS
 
 func return_cam_recoil(delta):
-	var return_value = player_current_weapon.player_camera_recoil_return
+	var return_value
+	if player_current_weapon != null:
+		return_value = player_current_weapon.player_camera_recoil_return
+	else:
+		return_value = recoil_pivot_return_amount
 	
-	cam_recoil_current_x = lerp(cam_recoil_current_x, 0.0, 1.0 - exp(-return_value * delta))
-	cam_recoil_current_y = lerp(cam_recoil_current_y, 0.0, 1.0 - exp(-return_value * delta))
-	recoil_pivot.rotation.x = cam_recoil_current_x
-	recoil_pivot.rotation.y = cam_recoil_current_y
+	recoil_pivot_recoil_target_x = lerp(recoil_pivot_recoil_target_x, 0.0, 1.0 - exp(-return_value * delta))
+	recoil_pivot_recoil_target_y = lerp(recoil_pivot_recoil_target_y, 0.0, 1.0 - exp(-return_value * delta))
+	recoil_pivot_recoil_current_x = lerp(recoil_pivot_recoil_current_x, recoil_pivot_recoil_target_x,  1.0 - exp(-36.0 * delta))
+	recoil_pivot_recoil_current_y = lerp(recoil_pivot_recoil_current_y, recoil_pivot_recoil_target_y, 1.0 - exp(-10.0 * delta))
+	recoil_pivot.rotation.x = recoil_pivot_recoil_current_x
+	recoil_pivot.rotation.y = recoil_pivot_recoil_current_y
 
 func add_camera_recoil():
 	var recoil_rate_y = player_current_weapon.player_camera_recoil_y
 	var recoil_rate_x = player_current_weapon.player_camera_recoil_x
 	
-	var recoil_per_s = recoil_rate_x
+	var recoil_per_x = recoil_rate_x
 	var recoil_per_y = randf_range(recoil_rate_y, -recoil_rate_y)
 
-	cam_recoil_current_x += recoil_per_s
-	cam_recoil_current_y += recoil_per_y
+	recoil_pivot_recoil_target_x += recoil_per_x
+	recoil_pivot_recoil_target_y += recoil_per_y
 
 func gun_recoil():
 	var recoil_z = player_current_weapon.w_recoil_z
