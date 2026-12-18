@@ -327,4 +327,5 @@ func reload_picked_gun_ammo(weapon_picked: Node3D) -> void:
 
 #region SIGNAL CONNECT SETTINGS
 func connect_signal_current_weapon():
-	player_current_weapon.hud_update_ammo.connect(hud._update_ammo_hud)
+	if hud._update_ammo_hud != null:
+		player_current_weapon.hud_update_ammo.connect(hud._update_ammo_hud)

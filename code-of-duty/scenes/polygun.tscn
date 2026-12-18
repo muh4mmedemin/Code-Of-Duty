@@ -9,19 +9,19 @@ diffuse_mode = 1
 albedo_color = Color(0.41568628, 1, 1, 1)
 
 [sub_resource type="Environment" id="Environment_f8nec"]
-background_mode = 1
 background_color = Color(0.30323282, 0.30323282, 0.30323282, 1)
-ambient_light_sky_contribution = 0.35
-ssr_enabled = true
+ambient_light_sky_contribution = 0.63
 ssr_max_steps = 256
-ssao_enabled = true
-adjustment_enabled = true
+sdfgi_read_sky_light = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_kw0vk"]
 
 [node name="Polygun" type="Node3D" unique_id=1125101280]
 
 [node name="Floor" type="CSGBox3D" parent="." unique_id=524012410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.23779297)
 use_collision = true
-size = Vector3(40, 1, 100)
+size = Vector3(40, 1, 100.475586)
 material = SubResource("StandardMaterial3D_f8nec")
 
 [node name="Wall1" type="CSGBox3D" parent="." unique_id=361508202]
@@ -50,24 +50,26 @@ use_collision = true
 size = Vector3(39.888184, 18.082092, 1)
 
 [node name="Player" parent="." unique_id=47788392 instance=ExtResource("1_f8nec")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3139486, -47.596294)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3633509, -46.631874)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=498250995]
 environment = SubResource("Environment_f8nec")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=805593968]
-transform = Transform3D(1, 0, 0, 0, 0.8660253, 0.49999997, 0, -0.49999997, 0.8660253, 0, 13.145229, -28.193052)
-light_energy = 16.0
-light_size = 0.183
-light_specular = 1.28
+transform = Transform3D(0.8959592, 0.22206822, -0.38463348, 0, 0.8660254, 0.5, 0.44413647, -0.44797957, 0.77592343, -11.435424, 13.145229, -24.939018)
+light_energy = 6.385
 shadow_enabled = true
-shadow_blur = 1.5
-spot_range = 28.026
-spot_angle = 56.23
-spot_angle_attenuation = 0.045752928
+distance_fade_length = 21.4
+spot_range = 53.141
+spot_angle = 12.12
+spot_angle_attenuation = 0.07179394
 
 [node name="weapon_pickup" parent="." unique_id=861724328 instance=ExtResource("2_caxax")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, -42)
 
 [node name="BullseyeTarget" parent="." unique_id=1138784964 instance=ExtResource("3_kw0vk")]
-transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, 0, 0.525, -40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8952074, 0.525, -40.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1315575993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.545775, 0.9867728, -43.51425)
+mesh = SubResource("BoxMesh_kw0vk")
