@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://ck8otfujjseu4"]
+
+[ext_resource type="PackedScene" uid="uid://dibcmpde4snpj" path="res://scenes/player.tscn" id="1_f8nec"]
+[ext_resource type="PackedScene" uid="uid://02rx4xafi7j8" path="res://scenes/weapon_pickup.tscn" id="2_caxax"]
+[ext_resource type="PackedScene" uid="uid://dac6wtdok73mj" path="res://scenes/bullseye_target.tscn" id="3_kw0vk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8nec"]
+diffuse_mode = 1
+albedo_color = Color(0.41568628, 1, 1, 1)
+
+[sub_resource type="Environment" id="Environment_f8nec"]
+background_mode = 1
+background_color = Color(0.30323282, 0.30323282, 0.30323282, 1)
+ambient_light_sky_contribution = 0.35
+ssr_enabled = true
+ssr_max_steps = 256
+ssao_enabled = true
+adjustment_enabled = true
+
+[node name="Polygun" type="Node3D" unique_id=1125101280]
+
+[node name="Floor" type="CSGBox3D" parent="." unique_id=524012410]
+use_collision = true
+size = Vector3(40, 1, 100)
+material = SubResource("StandardMaterial3D_f8nec")
+
+[node name="Wall1" type="CSGBox3D" parent="." unique_id=361508202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.499794, 8.994629, 0)
+use_collision = true
+size = Vector3(1, 17, 100)
+
+[node name="Wall2" type="CSGBox3D" parent="." unique_id=1322448697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.48698, 9.012207, -0.03750229)
+use_collision = true
+size = Vector3(1, 17, 100.075005)
+
+[node name="Roof" type="CSGBox3D" parent="." unique_id=623983575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.994997, 2.1791916)
+use_collision = true
+size = Vector3(40, 1, 106.75)
+
+[node name="Wall3" type="CSGBox3D" parent="." unique_id=8929611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024902344, 8.5, -50.63315)
+use_collision = true
+size = Vector3(39.862305, 18, 1.125)
+
+[node name="Wall4" type="CSGBox3D" parent="." unique_id=330290226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03540039, 8.541046, 50.504086)
+use_collision = true
+size = Vector3(39.888184, 18.082092, 1)
+
+[node name="Player" parent="." unique_id=47788392 instance=ExtResource("1_f8nec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3139486, -47.596294)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=498250995]
+environment = SubResource("Environment_f8nec")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=805593968]
+transform = Transform3D(1, 0, 0, 0, 0.8660253, 0.49999997, 0, -0.49999997, 0.8660253, 0, 13.145229, -28.193052)
+light_energy = 16.0
+light_size = 0.183
+light_specular = 1.28
+shadow_enabled = true
+shadow_blur = 1.5
+spot_range = 28.026
+spot_angle = 56.23
+spot_angle_attenuation = 0.045752928
+
+[node name="weapon_pickup" parent="." unique_id=861724328 instance=ExtResource("2_caxax")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, -42)
+
+[node name="BullseyeTarget" parent="." unique_id=1138784964 instance=ExtResource("3_kw0vk")]
+transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, 0, 0.525, -40.5)

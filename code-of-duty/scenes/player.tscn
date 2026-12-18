@@ -6,8 +6,12 @@
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_jv1ba"]
 height = 3.0
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_caxax"]
+
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_5ieep"]
-height = 3.0
+material = SubResource("StandardMaterial3D_caxax")
+height = 2.9971008
+rings = 16
 
 [sub_resource type="BoxMesh" id="BoxMesh_fodb4"]
 size = Vector3(0.5844482, 0.58496094, 0.036621094)
@@ -21,6 +25,7 @@ script = ExtResource("1_3vyb7")
 shape = SubResource("CapsuleShape3D_jv1ba")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterBody3D/CollisionShape3D" unique_id=111169447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.001449585, 0)
 mesh = SubResource("CapsuleMesh_5ieep")
 
 [node name="Head" type="Node3D" parent="CharacterBody3D" unique_id=82191363]
