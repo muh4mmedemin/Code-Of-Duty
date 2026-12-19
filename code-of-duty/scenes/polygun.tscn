@@ -21,14 +21,14 @@ sky = SubResource("Sky_x4vfs")
 
 [node name="Polygun" type="Node3D" unique_id=1125101280]
 
-[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=1684982292]
-use_collision = true
-
-[node name="Floor" type="CSGBox3D" parent="CSGCombiner3D" unique_id=524012410]
+[node name="Floor" type="CSGBox3D" parent="." unique_id=524012410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -19)
 use_collision = true
 size = Vector3(40, 2, 70)
 material = SubResource("StandardMaterial3D_f8nec")
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=1684982292]
+use_collision = true
 
 [node name="CSGBox3D3" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1972109805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4, -19)
@@ -60,7 +60,7 @@ environment = SubResource("Environment_caxax")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, -42)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1170445083]
-transform = Transform3D(1.0000001, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 217.6016, 279.73865)
+transform = Transform3D(1.0000001, 0, 0, 0, 0.9048503, 0.42572984, 0, -0.42572984, 0.9048503, 0, 113.53449, 220.77698)
 light_color = Color(1, 1, 0.72156864, 1)
 light_energy = 1.768
 shadow_enabled = true

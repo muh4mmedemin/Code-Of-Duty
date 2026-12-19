@@ -21,8 +21,8 @@ extends CharacterBody3D
 enum State {WALK, RUN, CROUCH, JUMP, IDLE}
 var player_status = State.WALK
 
-const PLAYER_NORMAL_HEIGHT = 3.0
-const PLAYER_CROUCH_HEIGHT = 2.0
+const PLAYER_NORMAL_HEIGHT = 1.9
+const PLAYER_CROUCH_HEIGHT = 1.0
 const WALK_SPEED = 5.0
 const CROUCH_SPEED = 2.5
 const RUN_SPEED = 7.0
