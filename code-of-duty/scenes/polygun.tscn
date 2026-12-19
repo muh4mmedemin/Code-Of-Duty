@@ -2,74 +2,78 @@
 
 [ext_resource type="PackedScene" uid="uid://dibcmpde4snpj" path="res://scenes/player.tscn" id="1_f8nec"]
 [ext_resource type="PackedScene" uid="uid://02rx4xafi7j8" path="res://scenes/weapon_pickup.tscn" id="2_caxax"]
-[ext_resource type="PackedScene" uid="uid://dac6wtdok73mj" path="res://scenes/bullseye_target.tscn" id="3_kw0vk"]
+[ext_resource type="PackedScene" uid="uid://b8yedn563y6qa" path="res://scenes/bullseye_hostage_target.tscn" id="4_belq4"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8nec"]
 diffuse_mode = 1
 albedo_color = Color(0.41568628, 1, 1, 1)
 
-[sub_resource type="Environment" id="Environment_f8nec"]
-background_color = Color(0.30323282, 0.30323282, 0.30323282, 1)
-ambient_light_sky_contribution = 0.63
-ssr_max_steps = 256
-sdfgi_read_sky_light = false
+[sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_cjfh1"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_kw0vk"]
+[sub_resource type="Sky" id="Sky_x4vfs"]
+sky_material = SubResource("PhysicalSkyMaterial_cjfh1")
+process_mode = 1
+
+[sub_resource type="Environment" id="Environment_caxax"]
+background_mode = 2
+background_energy_multiplier = 2.38
+sky = SubResource("Sky_x4vfs")
 
 [node name="Polygun" type="Node3D" unique_id=1125101280]
 
-[node name="Floor" type="CSGBox3D" parent="." unique_id=524012410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.23779297)
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." unique_id=1684982292]
 use_collision = true
-size = Vector3(40, 1, 100.475586)
+
+[node name="Floor" type="CSGBox3D" parent="CSGCombiner3D" unique_id=524012410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -19)
+use_collision = true
+size = Vector3(40, 2, 70)
 material = SubResource("StandardMaterial3D_f8nec")
 
-[node name="Wall1" type="CSGBox3D" parent="." unique_id=361508202]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.499794, 8.994629, 0)
-use_collision = true
-size = Vector3(1, 17, 100)
+[node name="CSGBox3D3" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1972109805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4, -19)
+size = Vector3(2, 8, 70)
 
-[node name="Wall2" type="CSGBox3D" parent="." unique_id=1322448697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.48698, 9.012207, -0.03750229)
-use_collision = true
-size = Vector3(1, 17, 100.075005)
+[node name="CSGBox3D5" type="CSGBox3D" parent="CSGCombiner3D" unique_id=1097585286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 4, -19)
+size = Vector3(2, 8, 70)
 
-[node name="Roof" type="CSGBox3D" parent="." unique_id=623983575]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.994997, 2.1791916)
-use_collision = true
-size = Vector3(40, 1, 106.75)
+[node name="CSGBox3D4" type="CSGBox3D" parent="CSGCombiner3D" unique_id=299704585]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.305164e-07, 4, -53)
+size = Vector3(2, 8, 36)
 
-[node name="Wall3" type="CSGBox3D" parent="." unique_id=8929611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024902344, 8.5, -50.63315)
-use_collision = true
-size = Vector3(39.862305, 18, 1.125)
+[node name="CSGBox3D6" type="CSGBox3D" parent="CSGCombiner3D" unique_id=779851780]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.141858e-06, 4, 15)
+size = Vector3(2, 8, 36)
 
-[node name="Wall4" type="CSGBox3D" parent="." unique_id=330290226]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03540039, 8.541046, 50.504086)
-use_collision = true
-size = Vector3(39.888184, 18.082092, 1)
+[node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" unique_id=49461962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -19)
+size = Vector3(36, 0.4, 1)
 
 [node name="Player" parent="." unique_id=47788392 instance=ExtResource("1_f8nec")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3633509, -46.631874)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=498250995]
-environment = SubResource("Environment_f8nec")
-
-[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=805593968]
-transform = Transform3D(0.8959592, 0.22206822, -0.38463348, 0, 0.8660254, 0.5, 0.44413647, -0.44797957, 0.77592343, -11.435424, 13.145229, -24.939018)
-light_energy = 6.385
-shadow_enabled = true
-distance_fade_length = 21.4
-spot_range = 53.141
-spot_angle = 12.12
-spot_angle_attenuation = 0.07179394
+environment = SubResource("Environment_caxax")
 
 [node name="weapon_pickup" parent="." unique_id=861724328 instance=ExtResource("2_caxax")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, -42)
 
-[node name="BullseyeTarget" parent="." unique_id=1138784964 instance=ExtResource("3_kw0vk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8952074, 0.525, -40.5)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1170445083]
+transform = Transform3D(1.0000001, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 217.6016, 279.73865)
+light_color = Color(1, 1, 0.72156864, 1)
+light_energy = 1.768
+shadow_enabled = true
+shadow_blur = 2.154
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1315575993]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.545775, 0.9867728, -43.51425)
-mesh = SubResource("BoxMesh_kw0vk")
+[node name="BullseyeHostageTarget" parent="." unique_id=1724700746 instance=ExtResource("4_belq4")]
+transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, 0, 0, 0)
+
+[node name="BullseyeHostageTarget2" parent="." unique_id=94630673 instance=ExtResource("4_belq4")]
+transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, -9.999999, 0, 0)
+
+[node name="BullseyeHostageTarget3" parent="." unique_id=881366722 instance=ExtResource("4_belq4")]
+transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, -5.5484805, 0, 4.274323)
+
+[node name="BullseyeHostageTarget4" parent="." unique_id=1705057478 instance=ExtResource("4_belq4")]
+transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, 9.019512, 0, 4.274323)

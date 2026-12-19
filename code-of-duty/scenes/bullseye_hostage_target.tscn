@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bnyao3b2krpgs" path="res://assets/models/rehineli_hedef_tahtasi_atis-hedefi-rehine.png" id="1_4uegn"]
 [ext_resource type="Script" uid="uid://ktbxa0kn04qd" path="res://scripts/bullseye_hostage_target.gd" id="1_sydtg"]
-[ext_resource type="AnimationLibrary" uid="uid://donqoihhmex1m" path="res://data/animation_lib/bullseye_target_anim.res" id="3_8jnd4"]
+[ext_resource type="AnimationLibrary" uid="uid://2yfo8eg6mqet" path="res://data/animation_lib/bullseye_target_anim.res" id="3_8jnd4"]
 [ext_resource type="PackedScene" uid="uid://knmsfa5c8jgq" path="res://scenes/health_component.tscn" id="3_pyu2k"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2w8x0"]
@@ -75,23 +75,25 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_sydtg")
 
-[node name="BullseyeHostageTarget" type="StaticBody3D" unique_id=1814257789]
+[node name="BullseyeHostageTarget" type="Node3D" unique_id=1724700746]
 script = ExtResource("1_sydtg")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=911219222]
+[node name="BullseyeHostageTarget" type="StaticBody3D" parent="." unique_id=1814257789]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BullseyeHostageTarget" unique_id=911219222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00030517578, 1.1975555, 0)
 shape = SubResource("BoxShape3D_2w8x0")
 
-[node name="Cube" type="MeshInstance3D" parent="." unique_id=588657897]
+[node name="Cube" type="MeshInstance3D" parent="BullseyeHostageTarget" unique_id=588657897]
 mesh = SubResource("ArrayMesh_pyu2k")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2104712984]
-libraries/bullseye_target_anim = ExtResource("3_8jnd4")
+[node name="HealthComponent" parent="BullseyeHostageTarget" unique_id=834340928 instance=ExtResource("3_pyu2k")]
 
-[node name="HealthComponent" parent="." unique_id=834340928 instance=ExtResource("3_pyu2k")]
-
-[node name="RespawnTimer" type="Timer" parent="." unique_id=1659492514]
+[node name="RespawnTimer" type="Timer" parent="BullseyeHostageTarget" unique_id=1659492514]
 wait_time = 5.0
 
-[connection signal="die" from="HealthComponent" to="." method="_on_health_component_die"]
-[connection signal="timeout" from="RespawnTimer" to="." method="_on_respawn_timer_timeout"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1236591395]
+libraries/bullseye_target_anim = ExtResource("3_8jnd4")
+
+[connection signal="die" from="BullseyeHostageTarget/HealthComponent" to="." method="_on_health_component_die"]
+[connection signal="timeout" from="BullseyeHostageTarget/RespawnTimer" to="." method="_on_respawn_timer_timeout"]

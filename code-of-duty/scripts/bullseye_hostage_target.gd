@@ -1,19 +1,19 @@
-extends StaticBody3D
+extends Node3D
 
 var default_health
 
 func _ready() -> void:
-	$RespawnTimer.one_shot = true
-	default_health = $HealthComponent.health
+	$BullseyeHostageTarget/RespawnTimer.one_shot = true
+	default_health = $BullseyeHostageTarget/HealthComponent.health
 
 
 func _on_health_component_die() -> void:
 	$AnimationPlayer.play("bullseye_target_anim/dead")
-	$CollisionShape3D.disabled = true
-	$RespawnTimer.start()
+	$BullseyeHostageTarget/CollisionShape3D.disabled = true
+	$BullseyeHostageTarget/RespawnTimer.start()
 
 
 func _on_respawn_timer_timeout() -> void:
 	$AnimationPlayer.play("bullseye_target_anim/respawn")
-	$CollisionShape3D.disabled = false
-	$HealthComponent.health = default_health
+	$BullseyeHostageTarget/CollisionShape3D.disabled = false
+	$BullseyeHostageTarget/HealthComponent.health = default_health
