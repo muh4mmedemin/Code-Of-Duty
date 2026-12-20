@@ -144,10 +144,10 @@ func _physics_process(delta: float) -> void:
 	#MAKEING CAM SWAY
 		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
-		take_item()
-		ammo_container.visible = true
-		connect_signal_current_weapon()
-		player_current_weapon.update_hud_ammo_info()
+		if take_item():
+			ammo_container.visible = true
+			connect_signal_current_weapon()
+			player_current_weapon.update_hud_ammo_info()
 	if Input.is_action_just_pressed("weapon_reload") and player_has_weapon():
 		player_current_weapon.reload()
 	if Input.is_action_just_pressed("drop_item") and player_has_weapon():
@@ -333,6 +333,7 @@ func drop_item():
 	var ins = scene.instantiate()
 	ins.weapon_pick_model = player_current_weapon.data.weapon_pickup_model
 	ins.weapon_model = player_current_weapon_scene
+	player_current_weapon.hud_update_ammo.disconnect(hud._update_ammo_hud)
 	var rg_body = ins.get_child(0)
 	get_tree().current_scene.add_child(ins)
 	ins.global_position = camera.global_position
@@ -347,7 +348,7 @@ func drop_item():
 	player_current_weapon = null
 	player_current_weapon_scene = null
 
-func take_item():
+func take_item() -> bool:
 	var target = interact_ray.get_collider()
 	var parent = target.get_parent()
 	if parent.is_in_group("pickup"):
@@ -361,8 +362,10 @@ func take_item():
 		reload_picked_gun_ammo(parent)
 		player_current_weapon.w_auto_mode = parent.auto_mode
 		parent.queue_free()
+		return true
 	else:
 		print("grupta değilmi")
+		return false
 
 # Silahı alırken bırakılan silahın mermisini alıyor,
 # -1 ise silah ilk defa ele alınıyor demek o yüzden normal ful geliyor
@@ -379,5 +382,5 @@ func reload_picked_gun_ammo(weapon_picked: Node3D) -> void:
 
 #region SIGNAL CONNECT SETTINGS
 func connect_signal_current_weapon():
-	if hud._update_ammo_hud != null:
+	if player_current_weapon.hud_update_ammo != null:
 		player_current_weapon.hud_update_ammo.connect(hud._update_ammo_hud)
