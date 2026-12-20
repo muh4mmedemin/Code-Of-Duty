@@ -59,7 +59,24 @@ var sway_amount = 0.0 #Cos ve Sin Dalga boylarını belirleyecek çarpan
 var arms_default_pos
 var weapon_default_holder_pos
 
+@export_category("CAM SWAY RATE SETTINGS")
+@export var running_fov: float = 85.0
+@export var cam_run_sway_mult: float = 0.08
+@export var cam_run_sway_counter_mult: float = 7.0
+@export var cam_walk_sway_mult: float = 0.04
+@export var cam_walk_sway_counter_mult: float = 5.0
+@export var cam_idle_sway_mult: float = 0.02
+@export var cam_idle_sway_counter_mult: float = 0.6
+
+@onready var cam_def_pos = camera.position
+var default_fov = 75.0
+var target_fov = default_fov
+var cam_sway_counter = 0.0
+var cam_sway_rates = Vector2.ZERO
+
+
 func _ready() -> void:
+	
 	ammo_container.visible = false
 	arms_default_pos = arms.position
 	weapon_default_holder_pos = weapon_holder.position
@@ -82,7 +99,6 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	#print(weapon_sway_phase)
 	#print(player_status)
-	
 	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -122,7 +138,10 @@ func _physics_process(delta: float) -> void:
 		weapon_sway(delta)
 		make_sway_recoil(delta)
 	return_cam_recoil(delta)
-		
+	#MAKEING CAM SWAY
+	handle_player_fov(delta)
+	make_cam_sway(delta)
+	#MAKEING CAM SWAY
 		
 	if Input.is_action_just_pressed("take_item") and !player_has_weapon() and interact_ray.is_colliding():
 		take_item()
@@ -199,6 +218,27 @@ func set_weapon_sway_rate():
 			weapon_sway_rate = crouch_sway_rate
 			sway_amount = 0.5
 
+func make_cam_sway(delta):
+	var target_sway_rate = Vector2(0.0, 0.0)
+	match player_status:
+		State.RUN:
+			target_sway_rate = Vector2(cam_run_sway_mult, cam_run_sway_mult)
+			cam_sway_counter += delta * cam_run_sway_counter_mult
+		State.WALK:
+			target_sway_rate = Vector2(cam_walk_sway_mult, cam_walk_sway_mult)
+			cam_sway_counter += delta * cam_walk_sway_counter_mult
+		State.IDLE:
+			target_sway_rate = Vector2(cam_idle_sway_mult, cam_idle_sway_mult)
+			cam_sway_counter += delta * cam_idle_sway_counter_mult
+		_:
+			target_sway_rate = Vector2(0.0, 0.0)
+			
+	cam_sway_rates = cam_sway_rates.move_toward(target_sway_rate, delta * 0.2)
+	camera.position.x = cam_def_pos.x + sin(cam_sway_counter) * cam_sway_rates.x
+	camera.position.y = cam_def_pos.y + sin(cam_sway_counter * 2.0) * cam_sway_rates.y
+	if cam_sway_counter >= TAU:
+		cam_sway_counter -= TAU
+	
 func weapon_sway(delta) -> void:
 	set_weapon_sway_rate()
 	fire_sway_mult = move_toward(fire_sway_mult, 1.0, 1.5 * delta)
@@ -238,6 +278,7 @@ func handle_player_movement_state(delta):
 		if player_status != State.CROUCH:
 			handle_player_height(PLAYER_CROUCH_HEIGHT, delta)
 			handle_player_speed(State.CROUCH)
+			handle_target_fov_state(State.CROUCH)
 			player_status = State.CROUCH
 	elif velocity == Vector3.ZERO:
 		player_status = State.IDLE
@@ -245,9 +286,11 @@ func handle_player_movement_state(delta):
 		if player_status != State.RUN:
 			player_status = State.RUN
 			handle_player_speed(State.RUN)
+			handle_target_fov_state(State.RUN)
 	elif player_status != State.WALK:
 		player_status = State.WALK
 		handle_player_speed(State.WALK)
+		handle_target_fov_state(State.WALK)
 
 	if was_player_status == player_status:
 		return
@@ -268,6 +311,15 @@ func handle_player_speed(player_state):
 		player_speed = RUN_SPEED
 	elif State.WALK == player_state:
 		player_speed = WALK_SPEED
+		
+func handle_target_fov_state(player_state):
+	if player_state == State.RUN:
+		target_fov = running_fov
+	elif player_status == State.WALK:
+		target_fov = default_fov
+
+func handle_player_fov(delta):
+	camera.fov = lerp(camera.fov, target_fov, delta * 5.0)
 #endregion
 
 #region PLAYER_FIRE_AND_TAKE_KEYS
