@@ -2,7 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://dibcmpde4snpj" path="res://scenes/player.tscn" id="1_f8nec"]
 [ext_resource type="PackedScene" uid="uid://02rx4xafi7j8" path="res://scenes/weapon_pickup.tscn" id="2_caxax"]
+[ext_resource type="PackedScene" uid="uid://p8hjdoul73px" path="res://scenes/g_36_pickup_model.tscn" id="4_6dfdw"]
 [ext_resource type="PackedScene" uid="uid://b8yedn563y6qa" path="res://scenes/bullseye_hostage_target.tscn" id="4_belq4"]
+[ext_resource type="PackedScene" uid="uid://0l6l35usghyk" path="res://scenes/g_36.tscn" id="4_keb4b"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8nec"]
 diffuse_mode = 1
@@ -77,3 +79,8 @@ transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, -5.5484805
 
 [node name="BullseyeHostageTarget4" parent="." unique_id=1705057478 instance=ExtResource("4_belq4")]
 transform = Transform3D(0, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, 0, 9.019512, 0, 4.274323)
+
+[node name="weapon_pickup2" parent="." unique_id=1917964183 instance=ExtResource("2_caxax")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -38)
+weapon_model = ExtResource("4_keb4b")
+weapon_pick_model = ExtResource("4_6dfdw")

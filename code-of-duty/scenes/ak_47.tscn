@@ -8,7 +8,6 @@
 script = ExtResource("2_8s1la")
 weapon_name = "ak47"
 fire_rate = 0.1
-magazine_size = 2000
 total_ammo = 60
 weapon_pickup_model = ExtResource("3_s2423")
 max_spread = 3.0
